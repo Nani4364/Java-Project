@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Electricity Management System</title>
+    <!-- Use Tailwind CSS for a modern, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font from Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1.5rem; /* Large rounded corners */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        /* Creative hover effect for the cards */
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .header-bg {
+            background-image: linear-gradient(135deg, #4c51bf, #6b46c1);
+        }
+        /* Custom button styling with hover effects */
+        .refresh-btn {
+            transition: all 0.3s ease-in-out;
+        }
+        .refresh-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- Main Container -->
+    <div class="max-w-6xl mx-auto">
+        
+        <!-- Header Section -->
+        <div class="header-bg text-white p-8 sm:p-12 rounded-3xl mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center">
+            <div class="mb-4 sm:mb-0">
+                <h1 class="text-3xl sm:text-4xl font-bold mb-2">Smart Power Hub</h1>
+                <p class="text-indigo-200 text-sm sm:text-base">Real-time electricity management for enhanced agricultural productivity.</p>
+            </div>
+        </div>
+
+        <!-- Dashboard Content Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Real-Time Dashboard Card -->
+            <div class="card p-6 md:p-8 col-span-1 lg:col-span-2">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Real-Time Dashboard</h2>
+                
+                <!-- Location Selection -->
+                <div class="mb-6 space-y-3">
+                    <div>
+                        <label for="district-select" class="block text-gray-700 font-medium mb-1">Select District:</label>
+                        <select id="district-select" class="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">-- Choose a District --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="village-select" class="block text-gray-700 font-medium mb-1">Select Village:</label>
+                        <select id="village-select" class="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" disabled>
+                            <option value="">-- Choose a Village --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Power Consumption -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Live Power Consumption</h3>
+                    <div class="flex justify-start items-center">
+                        <div class="flex items-end">
+                            <span id="power-reading" class="text-5xl sm:text-6xl font-extrabold text-blue-600 mr-2 transition-all duration-300 ease-in-out">
+                                0.0
+                            </span>
+                            <span class="text-xl font-semibold text-gray-500">kW</span>
+                        </div>
+                        <!-- Refresh Button -->
+                        <button id="refresh-button" class="refresh-btn ml-auto bg-indigo-500 text-white font-bold py-2 px-4 rounded-full flex items-center shadow-lg hover:bg-indigo-600">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m3.906-7.182A8.001 8.001 0 0118.001 10M12 18h.01"></path></svg>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Power Schedule Display -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Upcoming Power Schedule</h3>
+                    <div id="schedule-container" class="space-y-4">
+                        <p class="text-center text-gray-500 text-sm">Please select your district and village to view the power schedule.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Energy Optimization Card -->
+            <div class="card p-6 md:p-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Energy Optimization Tips</h2>
+                
+                <!-- Current Weather Section -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Current Weather</h3>
+                    <div class="flex items-center space-x-4">
+                        <div id="weather-icon-container" class="text-4xl text-yellow-500">
+                            <!-- Weather SVG icon will be placed here by JS -->
+                        </div>
+                        <div>
+                            <p id="weather-temp" class="text-4xl font-bold text-gray-800">--°C</p>
+                            <p id="weather-condition" class="text-lg text-gray-500 capitalize">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="space-y-4">
+                    <li class="flex items-start transition-transform duration-300 hover:scale-105">
+                        <span class="bg-green-500 text-white p-2 rounded-full mr-3 shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </span>
+                        <p class="text-gray-600 text-sm">Use pumps during off-peak hours to save costs.</p>
+                    </li>
+                    <li class="flex items-start transition-transform duration-300 hover:scale-105">
+                        <span class="bg-blue-500 text-white p-2 rounded-full mr-3 shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M12 16h.01"></path></svg>
+                        </span>
+                        <p class="text-gray-600 text-sm">Check equipment for efficiency. Replace older motors with energy-efficient models.</p>
+                    </li>
+                    <li class="flex items-start transition-transform duration-300 hover:scale-105">
+                        <span class="bg-purple-500 text-white p-2 rounded-full mr-3 shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </span>
+                        <p class="text-gray-600 text-sm">Align irrigation schedules with scheduled power availability.</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Footer Card with Description -->
+            <div class="card p-6 md:p-8 lg:col-span-2">
+                <h2 class="text-xl font-bold text-gray-800 mb-2">System Overview</h2>
+                <p class="text-gray-600 text-sm mb-4">This mockup demonstrates the key features of the Smart Power Hub, including real-time consumption monitoring and scheduled power distribution. It is a visual representation for planning purposes.</p>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // A little JavaScript magic to make things happen in real-time
+        const powerReadingEl = document.getElementById('power-reading');
+        const refreshButton = document.getElementById('refresh-button');
+        let refreshInterval;
+
+        // Just a quick function to get us a random number
+        function getRandomArbitrary(min, max) {
+          return (Math.random() * (max - min) + min).toFixed(2);
+        }
+        
+        // This function updates the power number on the screen
+        function updatePowerReading() {
+            const newReading = getRandomArbitrary(0.5, 2.5);
+            powerReadingEl.textContent = newReading;
+        }
+
+        // Let's make it refresh on its own every 3 seconds
+        refreshInterval = setInterval(updatePowerReading, 3000);
+
+        // And here's what happens when you click the 'Refresh' button
+        refreshButton.addEventListener('click', () => {
+            // Stop the automatic interval for a moment
+            clearInterval(refreshInterval);
+            // Update the reading right away
+            updatePowerReading();
+            // Start the interval up again
+            refreshInterval = setInterval(updatePowerReading, 3000);
+        });
+
+        // A quick look at the weather!
+        const weatherTempEl = document.getElementById('weather-temp');
+        const weatherConditionEl = document.getElementById('weather-condition');
+        const weatherIconContainer = document.getElementById('weather-icon-container');
+
+        const mockWeather = [
+            { temp: '32', condition: 'sunny', icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>` },
+            { temp: '28', condition: 'partly cloudy', icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.998 2.5 2.5 0 10-4.857 1.258A4.502 4.502 0 003 15z"></path></svg>` },
+            { temp: '25', condition: 'rainy', icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.29 17.29a2 2 0 112.828-2.828L20 18m-2-2a2 2 0 11-2.828-2.828L18 16m-2-2a2 2 0 11-2.828-2.828L14 14m-2-2a2 2 0 11-2.828-2.828L10 10M5 14a4 4 0 018 0 4.5 4.5 0 01-9 0z"></path></svg>` },
+            { temp: '30', condition: 'light breeze', icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 14h-1V3a1 1 0 00-2 0v11h-1a1 1 0 00-1 1v1a1 1 0 001 1h4a1 1 0 001-1v-1a1 1 0 00-1-1zM20 15a4 4 0 10-8 0 4 4 0 008 0zM4 15a4 4 0 10-8 0 4 4 0 008 0z"></path></svg>` },
+        ];
+        
+        function updateWeather() {
+            const randomWeather = mockWeather[Math.floor(Math.random() * mockWeather.length)];
+            weatherTempEl.textContent = `${randomWeather.temp}°C`;
+            weatherConditionEl.textContent = randomWeather.condition;
+            weatherIconContainer.innerHTML = randomWeather.icon;
+        }
+
+        // We'll update the weather as soon as the page loads, and then every 10 seconds
+        window.onload = function() {
+            updateWeather();
+            setInterval(updateWeather, 10000);
+        };
+        
+        // Now for the power schedules based on where you are.
+        
+        // Mock data for districts and villages in Andhra Pradesh
+        const scheduleData = {
+            "Anantapur": {
+                "Dharmavaram": [
+                    { shift: "Morning Shift", time: "6:00 AM - 10:00 AM" },
+                    { shift: "Evening Shift", time: "5:00 PM - 9:00 PM" }
+                ],
+                "Hindupur": [
+                    { shift: "Morning Shift", time: "7:00 AM - 11:00 AM" },
+                    { shift: "Evening Shift", time: "6:00 PM - 10:00 PM" }
+                ]
+            },
+            "Chittoor": {
+                "Tirupati": [
+                    { shift: "Morning Shift", time: "5:00 AM - 9:00 AM" },
+                    { shift: "Evening Shift", time: "4:00 PM - 8:00 PM" }
+                ],
+                "Madanapalle": [
+                    { shift: "Morning Shift", time: "8:00 AM - 12:00 PM" },
+                    { shift: "Evening Shift", time: "7:00 PM - 11:00 PM" }
+                ]
+            },
+            "Guntur": {
+                "Amaravathi": [
+                    { shift: "Morning Shift", time: "5:00 AM - 9:00 AM" },
+                    { shift: "Evening Shift", time: "4:00 PM - 8:00 PM" }
+                ],
+                "Tenali": [
+                    { shift: "Morning Shift", time: "8:00 AM - 12:00 PM" },
+                    { shift: "Evening Shift", time: "7:00 PM - 11:00 PM" }
+                ]
+            },
+            "Krishna": {
+                "Machilipatnam": [
+                    { shift: "Morning Shift", time: "6:00 AM - 10:00 AM" },
+                    { shift: "Evening Shift", time: "5:00 PM - 9:00 PM" }
+                ],
+                "Vijayawada": [
+                    { shift: "Morning Shift", time: "7:00 AM - 11:00 AM" },
+                    { shift: "Evening Shift", time: "6:00 PM - 10:00 PM" }
+                ]
+            },
+            "Visakhapatnam": {
+                "Anakapalle": [
+                    { shift: "Morning Shift", time: "6:00 AM - 10:00 AM" },
+                    { shift: "Evening Shift", time: "5:00 PM - 9:00 PM" }
+                ],
+                "Bheemunipatnam": [
+                    { shift: "Morning Shift", time: "7:00 AM - 11:00 AM" },
+                    { shift: "Evening Shift", time: "6:00 PM - 10:00 PM" }
+                ]
+            }
+        };
+
+        const districtSelect = document.getElementById('district-select');
+        const villageSelect = document.getElementById('village-select');
+        const scheduleContainer = document.getElementById('schedule-container');
+
+        // First, we fill in the list of districts.
+        for (const district in scheduleData) {
+            const option = document.createElement('option');
+            option.value = district;
+            option.textContent = district;
+            districtSelect.appendChild(option);
+        }
+
+        // When a district is chosen, this fills in the villages for it.
+        districtSelect.addEventListener('change', (event) => {
+            const selectedDistrict = event.target.value;
+            // Clear previous village options
+            villageSelect.innerHTML = '<option value="">-- Choose a Village --</option>';
+            villageSelect.disabled = true; // Disable until a district is selected
+            scheduleContainer.innerHTML = '<p class="text-center text-gray-500 text-sm">Please select your district and village to view the power schedule.</p>';
+
+            if (selectedDistrict) {
+                const villages = scheduleData[selectedDistrict];
+                for (const village in villages) {
+                    const option = document.createElement('option');
+                    option.value = village;
+                    option.textContent = village;
+                    villageSelect.appendChild(option);
+                }
+                villageSelect.disabled = false;
+            }
+        });
+
+        // And finally, when you pick a village, we show the power schedule.
+        villageSelect.addEventListener('change', (event) => {
+            const selectedDistrict = districtSelect.value;
+            const selectedVillage = event.target.value;
+            scheduleContainer.innerHTML = ''; // Clear previous schedule
+
+            if (selectedDistrict && selectedVillage) {
+                const schedules = scheduleData[selectedDistrict][selectedVillage];
+                schedules.forEach(schedule => {
+                    const scheduleItem = document.createElement('div');
+                    scheduleItem.className = 'flex items-center space-x-3 transition-transform duration-300 hover:scale-105 cursor-pointer';
+                    
+                    // Create an icon and set color based on the shift
+                    let iconColorClass = '';
+                    if (schedule.shift.includes("Morning")) {
+                        iconColorClass = 'bg-indigo-500';
+                    } else if (schedule.shift.includes("Evening")) {
+                        iconColorClass = 'bg-yellow-500';
+                    } else {
+                        iconColorClass = 'bg-gray-500';
+                    }
+
+                    scheduleItem.innerHTML = `
+                        <div class="p-3 ${iconColorClass} rounded-full text-white">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-700">${schedule.shift}</p>
+                            <p class="text-sm text-gray-500">${schedule.time}</p>
+                        </div>
+                    `;
+                    scheduleContainer.appendChild(scheduleItem);
+                });
+            } else {
+                scheduleContainer.innerHTML = '<p class="text-center text-gray-500 text-sm">Please select your district and village to view the power schedule.</p>';
+            }
+        });
+
+    </script>
+
+</body>
+</html>
